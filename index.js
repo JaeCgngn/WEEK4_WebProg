@@ -26,7 +26,7 @@ async function connectToDatabase(){
 }
 
 const authenticateToken = (req, res, next) => {
-    const authHeader = req.headers["authorzation"];
+    const authHeader = req.headers["authorization"];
     const token = authHeader && authHeader.split(" ")[1];
 
     if (!token){
@@ -144,7 +144,6 @@ app.post("/generateToken", async(req, res) => {
 
     res.status(200).json({ token });
 });
-
 
 connectToDatabase().then(() => { 
     app.listen(PORT, () => {
