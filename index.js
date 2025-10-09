@@ -131,6 +131,7 @@ app.delete("/customers", async (req, res) => {
     }
 });
 
+//week 5 update
 app.post("/generateToken", async(req, res) => {
     const { username } = req.body;
     if (!username) {
@@ -143,6 +144,7 @@ app.post("/generateToken", async(req, res) => {
 
     res.status(200).json({ token });
 });
+
 
 connectToDatabase().then(() => { 
     app.listen(PORT, () => {
