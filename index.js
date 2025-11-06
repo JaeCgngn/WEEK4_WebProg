@@ -1,11 +1,22 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import mongodb from 'mongodb';  
+import bycrypt from 'bycrypt';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.use(
+    cors({
+        origin: "https",
+        credentials: false,
+        allowedHeaders: "*",
+        methods: "*",
+    })
+);
+
 app.use(express.json()); 
 app.use(express.urlencoded({ extended: true }));
 
@@ -111,6 +122,53 @@ app.delete("/customers", async (req, res) => {
         res.status(500).json({message: "Internal Server Error.", error: error.message});
     }
 });
+
+app.post("/login", async (req,res) =>{
+    if (!username || !password){
+        return res 
+        . status (400)
+        .json({ message: "Username and Password are required."});
+     }
+
+
+})
+
+app.post("/register", async (res, req) => {
+    const {username, email, password, first_name, last_name} = req.body;
+    if (!username || !username || !email || !password || !first_name || !last_name) {
+        return res.status(400).json({
+            message: "Missing required fields.",
+            details: "username, email, password, first_name, last_name are required."
+        });
+    }
+
+    const existingUser = await customersCollection.findOne({username});
+    if(existingUser) {
+        return res.status(409).json({message: "user Already exists."});
+    }
+
+    const newUser = {
+        username,
+        email,
+        password: await bcrypt.hash(password, 10),
+        first_name,
+        last_name,
+        created_at: new Date(),
+    };
+
+    const result = await customersCollection.insertOne(newUser);
+    res
+    .status(201)
+    .json({
+        message: "User registeredd successfuly"
+    });
+
+});
+
+
+
+
+
 
 connectToDatabase().then(() => { 
     app.listen(PORT, () => {
